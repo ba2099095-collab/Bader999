@@ -1,0 +1,24 @@
+
+    /* Clean light base so the viewport never falls back to black */
+    html, body {
+      background-color: #F8FAFC;
+      color: #111827;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .media-fallback {
+      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 45%, #F1F5F9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111827;
+      font-weight: 800;
+    }
+  
