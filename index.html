@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سفرة بيت - منصة الأسر المنتجة والتوصيل</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="js/script-1.js"></script>
+  <link rel="stylesheet" href="css/style-1.css">
+</head>
+<body class="bg-surface text-ink min-h-screen pb-24 sm:pb-12">
+
+  <!-- Safe Fallback Banner if an unexpected error occurs -->
+  <div id="fatalErrorBox" class="hidden fixed inset-0 z-[100] bg-surface flex items-center justify-center p-4">
+    <div class="bg-white border border-gray-200 rounded-3xl max-w-md w-full p-6 text-center shadow-card space-y-4">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-brand-light text-ink flex items-center justify-center text-2xl font-black">🍽️</div>
+      <h2 class="text-lg font-black text-ink">تعذر تحميل جزء من الواجهة مؤقتًا</h2>
+      <p id="fatalErrorMsg" class="text-xs text-gray-600 font-semibold leading-relaxed">يمكنك إعادة ضبط البيانات المحلية أو إعادة تحميل الصفحة لتشغيل سفرة بيت بسلاسة.</p>
+      <div class="flex flex-col sm:flex-row gap-2 justify-center">
+        <button type="button" onclick="resetLocalDataAndReload()" class="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-dark text-ink text-xs font-black">إعادة ضبط وتشغيل</button>
+        <button type="button" onclick="window.location.reload()" class="px-4 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-ink text-xs font-black">إعادة تحميل</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Sticky Header (Role Switcher + Cart + Notifications) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Right: Role Selector Pills -->
+      <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
+        <button type="button" data-role-btn="customer" onclick="switchRole('customer')" class="role-pill px-3 py-1.5 rounded-xl text-xs font-black whitespace-nowrap transition bg-brand text-ink">العميل</button>
+        <button type="button" data-role-btn="merchant" onclick="switchRole('merchant')" class="role-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-gray-100 text-gray-700 hover:bg-gray-200">الأسرة المنتجة</button>
+        <button type="button" data-role-btn="driver" onclick="switchRole('driver')" class="role-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-gray-100 text-gray-700 hover:bg-gray-200">المندوب</button>
+        <button type="button" data-role-btn="admin" onclick="switchRole('admin')" class="role-pill px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-gray-100 text-gray-700 hover:bg-gray-200">الإدارة</button>
+      </div>
+
+      <!-- Left: Notifications & Cart -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleNotificationsPanel()" class="relative w-10 h-10 rounded-2xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-base transition" aria-label="الإشعارات">
+          🔔
+          <span id="notifCountBadge" class="hidden absolute -top-1 -left-1 min-w-[18px] h-[18px] px-1 rounded-full bg-err text-white text-[10px] font-black flex items-center justify-center">0</span>
+        </button>
+
+        <button type="button" onclick="openCartDrawer()" class="h-10 px-3.5 rounded-2xl bg-ink hover:bg-gray-800 text-white flex items-center gap-2 text-xs font-black transition">
+          <span>🛒</span>
+          <span>السلة</span>
+          <span id="headerCartCount" class="px-2 py-0.5 rounded-full bg-brand text-ink text-[11px] font-black">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Shell -->
+  <main id="appMain" class="max-w-7xl mx-auto px-3 sm:px-6 pt-4 space-y-6">
+
+    <!-- ==================== CUSTOMER ROLE VIEW ==================== -->
+    <section id="role-customer" class="role-view space-y-6">
+
+      <!-- 1. Brand Logo + Location Selector -->
+      <div class="bg-white rounded-3xl p-3.5 sm:p-4 shadow-card border border-gray-100 flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateCustomerSub('home')" class="flex items-center gap-3 text-right group">
+          <!-- Custom SVG Brand Logo -->
+          <div class="w-11 h-11 rounded-2xl bg-brand flex items-center justify-center shadow-sm group-hover:scale-105 transition">
+            <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 17h18" />
+              <path d="M5 17a7 7 0 0 1 14 0" />
+              <path d="M12 7v2" />
+              <path d="M8 8l1 1.5" />
+              <path d="M16 8l-1 1.5" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-base sm:text-lg font-black text-ink">سفرة بيت</span>
+              <span class="px-2 py-0.5 rounded-full bg-brand-light text-ink text-[10px] font-extrabold border border-brand/40">أسر منتجة</span>
+            </div>
+            <p class="text-[11px] text-gray-500 font-semibold">أكلات بيتية طازجة وتوصيل سريع</p>
+          </div>
+        </button>
+
+        <!-- Location Dropdown -->
+        <div class="flex items-center gap-2 bg-surface px-3 py-2 rounded-2xl border border-gray-200">
+          <span class="text-sm">📍</span>
+          <label for="locationSelect" class="text-[11px] font-bold text-gray-500 hidden sm:inline">التوصيل إلى:</label>
+          <select id="locationSelect" onchange="handleLocationChange(this.value)" class="bg-transparent text-xs font-black text-ink focus:outline-none cursor-pointer">
+            <optgroup label="الدمام">
+              <option value="الدمام - حي الشاطئ">الدمام - حي الشاطئ</option>
+              <option value="الدمام - حي الفيصلية">الدمام - حي الفيصلية</option>
+              <option value="الدمام - حي المزروعية">الدمام - حي المزروعية</option>
+              <option value="الدمام - حي أحد">الدمام - حي أحد</option>
+            </optgroup>
+            <optgroup label="الأحساء">
+              <option value="الأحساء - الهفوف">الأحساء - الهفوف</option>
+              <option value="الأحساء - المبرز">الأحساء - المبرز</option>
+              <option value="الأحساء - الخالدية">الأحساء - الخالدية</option>
+            </optgroup>
+          </select>
+        </div>
+      </div>
+
+      <!-- Customer Sub-Pages Container -->
+      <!-- Subpage A: Home (Orders 2 -> 7) -->
+      <div id="cpage-home" class="cpage space-y-5">
+
+        <!-- 2. Search Bar -->
+        <div class="relative">
+          <input
+            id="customerSearchInput"
+            type="text"
+            oninput="handleSearchInput(this.value)"
+            placeholder="ابحث عن طبق (كبسة، جريش، كنافة)، أسرة منتجة، نوع طعام، أو حي..."
+            class="w-full h-12 pr-11 pl-24 rounded-2xl bg-white border border-gray-200 text-xs sm:text-sm font-bold text-ink placeholder:text-gray-400 shadow-card focus:outline-none focus:border-brand"
+          />
+          <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none">🔍</span>
+          <button type="button" id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl bg-gray-100 text-[11px] font-bold text-gray-600 hover:bg-gray-200">مسح</button>
+        </div>
+
+        <!-- 3. Compact Hero Banner (2-line headline + CTA) -->
+        <div class="rounded-3xl bg-white border border-amber-200/80 p-4 sm:p-5 shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-l from-brand-light via-white to-white">
+          <div class="space-y-1 max-w-xl">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand text-ink text-[10px] font-black">✨ طازج من مطبخ الأسرة</span>
+            <h1 class="text-base sm:text-xl font-black text-ink leading-snug">
+              نكهة البيت الأصيلة توصل لبابك
+              <span class="block text-amber-700 font-extrabold text-sm sm:text-base">من أمهر الأسر المنتجة في حيك بكل حب</span>
+            </h1>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="scrollToSection('allStoresSection')" class="px-4 py-2.5 rounded-2xl bg-brand hover:bg-brand-dark text-ink text-xs font-black shadow-sm transition">تصفح الأسر</button>
+            <button type="button" onclick="applyQuickFilter('friday')" class="px-3.5 py-2.5 rounded-2xl bg-ink hover:bg-gray-800 text-white text-xs font-extrabold transition">سفرة الجمعة</button>
+          </div>
+        </div>
+
+        <!-- 4. Horizontally Scrollable Categories Bar -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs sm:text-sm font-black text-gray-700">التصنيفات</h2>
+            <span class="text-[11px] text-gray-400 font-semibold">اسحب أفقيًا لاستعراض الكل</span>
+          </div>
+          <div id="categoriesBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- 5. Filter Chips Directly Below Categories -->
+        <div class="space-y-2">
+          <div id="filterChipsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- 6. Offers & 'سفرة الجمعة والطلب المسبق' Section -->
+        <section id="fridaySection" class="rounded-3xl bg-white border border-gray-100 p-4 sm:p-5 shadow-card space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-brand text-ink text-[10px] font-black">🗓️ طلب مسبق وعروض</span>
+                <span class="text-[11px] font-bold text-ok">● متاح حجز الصواني والعروض اليومية</span>
+              </div>
+              <h2 class="text-base sm:text-lg font-black text-ink mt-1">عروض اليوم وسفرة الجمعة</h2>
+              <p class="text-xs text-gray-500 font-semibold">صواني عائلية، خصومات حصرية، وحجز مسبق لموعد الغداء أو المناسبات</p>
+            </div>
+            <button type="button" onclick="toggleQuickFilter('offers')" class="px-3.5 py-2 rounded-xl bg-brand-light hover:bg-brand text-ink text-xs font-black border border-brand/40 transition">عرض كل العروض</button>
+          </div>
+          <div id="offersAndFridayRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+        </section>
+
+        <!-- 7. Products & Family Stores Sections -->
+        <div id="discoverySections" class="space-y-6">
+          <!-- الأكثر طلبًا -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-black text-ink">🔥 الأكثر طلبًا</h2>
+              <span class="text-[11px] font-bold text-gray-500">الأطباق الأعلى مبيعًا</span>
+            </div>
+            <div id="mostPopularRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+          </section>
+
+          <!-- وصل حديثًا -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-black text-ink">🆕 وصل حديثًا</h2>
+              <span class="text-[11px] font-bold text-gray-500">أحدث إضافات الأسر</span>
+            </div>
+            <div id="newArrivalsRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+          </section>
+
+          <!-- الأسر القريبة -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-black text-ink">📌 الأسر القريبة</h2>
+              <span id="nearbyLocationLabel" class="text-[11px] font-bold text-gray-500"></span>
+            </div>
+            <div id="nearbyStoresRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+          </section>
+
+          <!-- الأسر الأعلى تقييمًا -->
+          <section class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-black text-ink">⭐ الأسر الأعلى تقييمًا</h2>
+              <span class="text-[11px] font-bold text-gray-500">اختيارات العملاء المفضلة</span>
+            </div>
+            <div id="topRatedStoresRow" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+          </section>
+
+          <!-- جميع الأسر المنتجة -->
+          <section id="allStoresSection" class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-base sm:text-lg font-black text-ink">🏠 جميع الأسر المنتجة</h2>
+              <span id="storesCountLabel" class="text-xs font-extrabold text-gray-500"></span>
+            </div>
+            <div id="allStoresGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Subpage B: Store Detail View (Store-First Flow) -->
+      <div id="cpage-store" class="cpage hidden space-y-5"></div>
+
+      <!-- Subpage C: Product Detail View -->
+      <div id="cpage-product" class="cpage hidden space-y-5"></div>
+
+      <!-- Subpage D: My Orders & Tracking ('طلباتي') -->
+      <div id="cpage-orders" class="cpage hidden space-y-5"></div>
+
+      <!-- Subpage E: Favorites ('المفضلة') -->
+      <div id="cpage-favorites" class="cpage hidden space-y-5"></div>
+
+      <!-- Subpage F: Customer Account ('حسابي') -->
+      <div id="cpage-account" class="cpage hidden space-y-5"></div>
+    </section>
+
+    <!-- ==================== MERCHANT ROLE VIEW ('الأسرة المنتجة') ==================== -->
+    <section id="role-merchant" class="role-view hidden space-y-5"></section>
+
+    <!-- ==================== DRIVER ROLE VIEW ('المندوب') ==================== -->
+    <section id="role-driver" class="role-view hidden space-y-5"></section>
+
+    <!-- ==================== ADMIN ROLE VIEW ('الإدارة') ==================== -->
+    <section id="role-admin" class="role-view hidden space-y-5"></section>
+
+  </main>
+
+  <!-- ==================== BOTTOM MOBILE NAVIGATION BAR ==================== -->
+  <nav id="bottomNav" class="fixed bottom-0 inset-x-0 z-30 bg-white border-t border-gray-200 sm:hidden">
+    <div class="grid grid-cols-5 h-16 items-center text-[10px] font-black">
+      <button type="button" data-nav="home" onclick="mobileNavClick('home')" class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-ink">
+        <span class="text-base">🏠</span>
+        <span>الرئيسية</span>
+      </button>
+      <button type="button" data-nav="search" onclick="mobileNavClick('search')" class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-base">🔍</span>
+        <span>البحث</span>
+      </button>
+      <button type="button" data-nav="orders" onclick="mobileNavClick('orders')" class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-base">📦</span>
+        <span>طلباتي</span>
+      </button>
+      <button type="button" data-nav="favorites" onclick="mobileNavClick('favorites')" class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-base">❤️</span>
+        <span>المفضلة</span>
+      </button>
+      <button type="button" data-nav="account" onclick="mobileNavClick('account')" class="bnav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500">
+        <span class="text-base">👤</span>
+        <span>حسابي</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== CART & CHECKOUT SLIDE-OVER DRAWER ==================== -->
+  <div id="cartBackdrop" onclick="closeCartDrawer()" class="hidden fixed inset-0 z-40 bg-ink/40 backdrop-blur-[1px]"></div>
+  <aside id="cartDrawer" class="hidden fixed top-0 left-0 z-50 h-full w-full max-w-md bg-white shadow-float flex flex-col border-r border-gray-100">
+    <div class="px-4 py-3.5 border-b border-gray-100 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🛒</span>
+        <h3 class="text-base font-black text-ink">سلة المشتريات وإتمام الطلب</h3>
+      </div>
+      <button type="button" onclick="closeCartDrawer()" class="w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-sm font-black">✕</button>
+    </div>
+    <div id="cartDrawerBody" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+    <div id="cartDrawerFooter" class="p-4 border-t border-gray-100 bg-surface space-y-3"></div>
+  </aside>
+
+  <!-- ==================== ORDER SUCCESS MODAL ==================== -->
+  <div id="orderSuccessModal" class="hidden fixed inset-0 z-[60] bg-ink/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div id="orderSuccessCard" class="bg-white rounded-3xl max-w-md w-full p-6 text-center shadow-float space-y-4"></div>
+  </div>
+
+  <!-- ==================== 3D SECURE VERIFICATION MODAL ==================== -->
+  <div id="threeDSModal" class="hidden fixed inset-0 z-[70] bg-ink/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-float space-y-4 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-brand-light border border-brand/40 flex items-center justify-center text-xl font-black">🔒</div>
+      <h3 class="text-base font-black text-ink">تحقق الدفع الآمن (3D Secure)</h3>
+      <p class="text-xs text-gray-600 font-semibold leading-relaxed">
+        تم إرسال رمز تحقق (OTP) لتأكيد عملية الدفع بمبلغ <strong id="threeDSAmountText" class="text-ink">0 ريال</strong>.
+      </p>
+      <p class="text-[11px] font-bold text-ok bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+        لا يتم تخزين رقم البطاقة أو رمز الأمان CVV في المتصفح نهائيًا.
+      </p>
+      <input id="threeDSOtpInput" type="text" maxlength="4" value="1234" placeholder="1234" class="w-full text-center tracking-[0.45em] text-base font-black px-4 py-2.5 rounded-2xl bg-surface border border-gray-200 focus:outline-none focus:border-brand" />
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="confirmThreeDSPayment()" class="py-2.5 rounded-2xl bg-brand hover:bg-brand-dark text-ink text-xs font-black">تأكيد الدفع</button>
+        <button type="button" onclick="cancelThreeDSPayment()" class="py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-black">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NOTIFICATIONS POPOVER DRAWER ==================== -->
+  <div id="notifBackdrop" onclick="toggleNotificationsPanel(false)" class="hidden fixed inset-0 z-40 bg-ink/30"></div>
+  <aside id="notifPanel" class="hidden fixed top-16 left-3 sm:left-6 z-50 w-[calc(100vw-24px)] max-w-sm max-h-[75vh] bg-white rounded-3xl shadow-float border border-gray-100 flex flex-col overflow-hidden">
+    <div class="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+      <h3 class="text-sm font-black text-ink">الإشعارات</h3>
+      <button type="button" onclick="markAllNotifsRead()" class="text-[11px] font-extrabold text-amber-700 hover:underline">تحديد الكل كمقروء</button>
+    </div>
+    <div id="notifListBody" class="p-3 overflow-y-auto space-y-2 text-xs"></div>
+  </aside>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[80] bg-ink text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-2xl shadow-float whitespace-nowrap"></div>
+
+  <script src="js/script-2.js"></script>
+</body>
+</html>
